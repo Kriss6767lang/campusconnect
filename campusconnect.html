@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CampusConnect</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          bg:    '#000000',
+          line:  '#262626',
+          text:  '#f5f5f5',
+          muted: '#a8a8a8',
+          dim:   '#737373',
+        },
+        fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+      },
+    },
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  html, body { background: #000000; color: #f5f5f5; min-height: 100%; }
+  * { -webkit-font-smoothing: antialiased; }
+
+  .surface {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid #262626;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+  .surface-hover:hover { background: rgba(255,255,255,0.05); border-color: #363636; }
+  .surface-strong {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid #262626;
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+  .input-ig { background: #121212; border: 1px solid #262626; transition: border-color .15s, background .15s; }
+  .input-ig:focus { outline: none; border-color: #3a3a3a; background: #1a1a1a; }
+  .input-ig::placeholder { color: #737373; }
+
+  .btn-ghost {
+    background: transparent; color: #f5f5f5;
+    border: 1px solid #363636;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.05); border-color: #4a4a4a; }
+  .btn-ghost-strong {
+    background: rgba(255,255,255,0.03); color: #f5f5f5;
+    border: 1px solid #4a4a4a;
+    transition: background .15s, border-color .15s;
+  }
+  .btn-ghost-strong:hover { background: rgba(255,255,255,0.07); border-color: #666; }
+
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #000; }
+  ::-webkit-scrollbar-thumb { background: #262626; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #363636; }
+
+  .nav-item.active { background: rgba(255,255,255,0.06); color: #f5f5f5; }
+  .nav-item.active .nav-dot { background: #f5f5f5; }
+  .nav-dot { width: 3px; height: 14px; border-radius: 2px; background: transparent; }
+
+  [data-page] { display: none; }
+  [data-page].active { display: block; }
+  input:focus, textarea:focus, select:focus { outline: none; }
+
+  .pill-default { background: transparent; border: 1px solid #262626; color: #a8a8a8; }
+  .pill-accent  { background: rgba(255,255,255,0.08); border: 1px solid #363636; color: #f5f5f5; }
+
+  /* Like button */
+  .like-btn { color: #a8a8a8; transition: color .15s; }
+  .like-btn:hover { color: #f5f5f5; }
+  .like-btn.liked { color: #f5f5f5; }
+  .like-btn.liked .heart { fill: #f5f5f5; stroke: #f5f5f5; }
+
+  /* Chat message bubbles */
+  .msg-in  { background: #1a1a1a; border: 1px solid #262626; }
+  .msg-out { background: rgba(255,255,255,0.08); border: 1px solid #363636; }
+
+  /* Nested comment indent guides */
+  .comment-thread { border-left: 1px solid #262626; margin-left: 12px; padding-left: 16px; }
+</style>
+</head>
+
+<body class="font-sans text-[14px] leading-relaxed">
+
+<!-- ============ LOGIN ============ -->
+<div id="login-screen" class="min-h-screen flex items-center justify-center px-6">
+  <div class="w-full max-w-sm">
+    <div class="mb-8 text-center">
+      <div class="inline-flex items-center gap-2 mb-6">
+        <div class="w-7 h-7 rounded-md bg-[#f5f5f5]"></div>
+        <span class="text-[14px] font-semibold tracking-[-0.01em]">CampusConnect</span>
+      </div>
+      <h1 class="text-[22px] font-semibold tracking-[-0.02em]">Sign in to continue</h1>
+      <p class="text-muted text-[13px] mt-1">Your campus, anonymously</p>
+    </div>
+
+    <form class="surface-strong rounded-xl p-6 space-y-4"
+          onsubmit="event.preventDefault(); document.getElementById('login-screen').style.display='none'; document.getElementById('app').style.display='flex';">
+      <div>
+        <label class="block text-[12px] text-muted mb-1.5">Email</label>
+        <input type="email" placeholder="you@college.edu" class="input-ig w-full px-3 py-2.5 rounded-md text-text" />
+      </div>
+      <div>
+        <div class="flex justify-between items-baseline mb-1.5">
+          <label class="block text-[12px] text-muted">Password</label>
+          <a href="#" class="text-[12px] text-muted hover:text-text transition-colors">Forgot?</a>
+        </div>
+        <input type="password" placeholder="••••••••" class="input-ig w-full px-3 py-2.5 rounded-md text-text" />
+      </div>
+      <button type="submit" class="btn-ghost-strong w-full py-2.5 rounded-md font-medium text-[14px]">Sign in</button>
+      <div class="text-center text-[13px] text-muted pt-1">
+        No account? <a href="#" class="text-text hover:underline transition-colors">Register</a>
+      </div>
+    </form>
+    <div class="mt-8 text-center text-[12px] text-dim">CampusConnect · BIT Final Year Project</div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="min-h-screen flex" style="display:none;">
+
+  <!-- Sidebar -->
+  <aside class="w-[240px] shrink-0 surface-strong border-r border-t-0 border-l-0 border-b-0 flex flex-col sticky top-0 h-screen">
+    <div class="px-5 py-5 border-b border-line">
+      <div class="flex items-center gap-2.5">
+        <div class="w-6 h-6 rounded-md bg-[#f5f5f5]"></div>
+        <div class="text-[14px] font-semibold tracking-[-0.01em]">CampusConnect</div>
+      </div>
+      <div class="text-[11px] text-dim mt-1.5">Anonymous · Verified students</div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-0.5 overflow-y-auto">
+      <a href="#" data-target="feed" class="nav-item active flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors">
+        <span class="nav-dot"></span><i data-lucide="home" class="w-4 h-4"></i><span class="flex-1">Feed</span>
+      </a>
+      <a href="#" data-target="communities" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors">
+        <span class="nav-dot"></span><i data-lucide="users" class="w-4 h-4"></i><span class="flex-1">Communities</span>
+      </a>
+      <a href="#" data-target="chat" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors">
+        <span class="nav-dot"></span><i data-lucide="message-circle" class="w-4 h-4"></i><span class="flex-1">Chat</span>
+      </a>
+      <a href="#" data-target="profile" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors">
+        <span class="nav-dot"></span><i data-lucide="user" class="w-4 h-4"></i><span class="flex-1">Profile</span>
+      </a>
+
+      <div class="pt-4 mt-4 border-t border-line">
+        <div class="text-[11px] uppercase tracking-[0.08em] text-dim px-3 mb-2">Your communities</div>
+        <a href="#" data-target="community-dbms" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors text-[13px]">
+          <span class="nav-dot"></span><span class="text-dim">#</span><span class="flex-1">dbms</span>
+        </a>
+        <a href="#" data-target="community-os" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors text-[13px]">
+          <span class="nav-dot"></span><span class="text-dim">#</span><span class="flex-1">os</span>
+        </a>
+        <a href="#" data-target="community-csit" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors text-[13px]">
+          <span class="nav-dot"></span><span class="text-dim">#</span><span class="flex-1">csit-2081</span>
+        </a>
+        <a href="#" data-target="community-placements" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-muted hover:bg-white/[0.04] hover:text-text transition-colors text-[13px]">
+          <span class="nav-dot"></span><span class="text-dim">#</span><span class="flex-1">placements</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-md text-dim hover:bg-white/[0.04] hover:text-muted transition-colors text-[12px]">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i><span class="flex-1">Create community</span>
+        </a>
+      </div>
+
+      <div class="pt-4 mt-4 border-t border-line">
+        <a href="#" data-target="admin" class="nav-item flex items-center gap-3 px-3 py-2 rounded-md text-dim hover:bg-white/[0.04] hover:text-muted transition-colors text-[12px]">
+          <span class="nav-dot"></span><i data-lucide="shield" class="w-3.5 h-3.5"></i><span class="flex-1">Moderation</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-line">
+      <div class="flex items-center gap-2.5 px-2 py-1.5 rounded-md hover:bg-white/[0.04] transition-colors cursor-pointer">
+        <div class="w-7 h-7 rounded-full bg-[#262626] flex items-center justify-center text-[11px] font-medium">QO</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[13px] truncate">quiet-otter-42</div>
+          <div class="text-[11px] text-dim truncate">248 karma</div>
+        </div>
+        <button class="text-muted hover:text-text transition-colors"><i data-lucide="settings" class="w-4 h-4"></i></button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="flex-1 flex flex-col min-w-0">
+
+    <!-- Topbar -->
+    <header class="h-14 surface-strong border-l-0 border-r-0 border-t-0 flex items-center gap-4 px-6 sticky top-0 z-10">
+      <div class="flex-1 max-w-md relative">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-dim"></i>
+        <input type="text" placeholder="Search posts, communities, people…" class="input-ig w-full pl-9 pr-16 py-1.5 rounded-md text-[13px]" />
+        <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-dim border border-line rounded px-1.5 py-0.5 bg-black">⌘K</kbd>
+      </div>
+      <div class="flex items-center gap-1">
+        <button class="w-8 h-8 rounded-md hover:bg-white/[0.06] flex items-center justify-center text-muted hover:text-text transition-colors">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+        </button>
+        <button class="w-8 h-8 rounded-md hover:bg-white/[0.06] flex items-center justify-center text-muted hover:text-text transition-colors">
+          <i data-lucide="pen-square" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-8 max-w-[1100px] w-full">
+
+      <!-- ========== FEED ========== -->
+      <section data-page="feed" class="active">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-1">Feed</div>
+            <h1 class="text-[24px] font-semibold tracking-[-0.02em]">Home</h1>
+            <p class="text-muted text-[13px] mt-1">Posts from communities you've joined</p>
+          </div>
+          <button class="btn-ghost-strong px-3.5 py-2 rounded-md text-[13px] flex items-center gap-2">
+            <i data-lucide="pen-square" class="w-4 h-4"></i> Create post
+          </button>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px] border-[#4a4a4a] bg-white/[0.04]">Hot</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">New</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Top</button>
+          <div class="flex-1"></div>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px] flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Filter
+          </button>
+        </div>
+
+        <!-- Post 1 -->
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <a href="#" class="pill-default px-2 py-0.5 rounded">#dbms</a>
+            <span class="text-dim">·</span>
+            <span class="text-muted">posted by <span class="text-text">quiet-otter-42</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">2h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Question</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">How exactly does 3NF differ from BCNF?</h2>
+            <p class="text-muted text-[13px] leading-relaxed">I keep confusing the two. Every explanation online says "BCNF is stricter" but doesn't give a clear example where a table is in 3NF but not BCNF. Does anyone have a simple one?</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 47
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 12 comments
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text ml-auto">
+              <i data-lucide="bookmark" class="w-4 h-4"></i> Save
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Post 2 (file) -->
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <a href="#" class="pill-default px-2 py-0.5 rounded">#os</a>
+            <span class="text-dim">·</span>
+            <span class="text-muted">posted by <span class="text-text">binaryghost</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">4h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Resource</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">Full OS notes — unit 3 & 4 combined</h2>
+            <p class="text-muted text-[13px] leading-relaxed">Cleaned these up from Prof. Sharma's slides plus some extra examples. Good for the mid-term.</p>
+            <div class="mt-3 flex items-center gap-3 p-3 rounded-lg bg-[#121212] border border-line">
+              <div class="w-10 h-10 rounded-md bg-[#1a1a1a] border border-line flex items-center justify-center shrink-0">
+                <i data-lucide="file-text" class="w-5 h-5 text-muted"></i>
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="text-text text-[13px] truncate">OS-Unit-3-4-notes.pdf</div>
+                <div class="text-dim text-[11px]">PDF · 2.4 MB · 124 downloads</div>
+              </div>
+              <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px] flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i> Download
+              </button>
+            </div>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn liked flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 89
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 8 comments
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text ml-auto">
+              <i data-lucide="bookmark" class="w-4 h-4"></i> Save
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Post 3 -->
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <a href="#" class="pill-default px-2 py-0.5 rounded">#csit-2081</a>
+            <span class="text-dim">·</span>
+            <span class="text-muted">posted by <span class="text-text">silent-panda-19</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">6h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Discussion</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">Does anyone actually understand the difference between paging and segmentation?</h2>
+            <p class="text-muted text-[13px] leading-relaxed">Every semester I re-learn it and every semester I forget. Study group this weekend?</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 23
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 34 comments
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text ml-auto">
+              <i data-lucide="bookmark" class="w-4 h-4"></i> Save
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Post 4 (homework) -->
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <a href="#" class="pill-default px-2 py-0.5 rounded">#dbms</a>
+            <span class="text-dim">·</span>
+            <span class="text-muted">posted by <span class="text-text">cosmic-lion-7</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">8h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Homework</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">Query optimization assignment — stuck on Q3</h2>
+            <p class="text-muted text-[13px] leading-relaxed">The prompt asks to rewrite the nested query as a join but the output order changes. Any hints without giving it away?</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 15
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 19 comments
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text ml-auto">
+              <i data-lucide="bookmark" class="w-4 h-4"></i> Save
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========== COMMUNITIES ========== -->
+      <section data-page="communities">
+        <div class="flex items-start justify-between mb-8">
+          <div>
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-1">Communities</div>
+            <h1 class="text-[24px] font-semibold tracking-[-0.02em]">Discover</h1>
+            <p class="text-muted text-[13px] mt-1">Browse communities or request a new one</p>
+          </div>
+          <button class="btn-ghost-strong px-3.5 py-2 rounded-md text-[13px] flex items-center gap-2">
+            <i data-lucide="plus" class="w-4 h-4"></i> Request community
+          </button>
+        </div>
+
+        <div class="flex gap-2 mb-6">
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px] border-[#4a4a4a] bg-white/[0.04]">All</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Subjects</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Batches</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Interests</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Leave</button>
+            </div>
+            <div class="text-text font-medium">dbms</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Database design, SQL, normalization, query optimization — everything DBMS.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>1.2k members</span>
+              <span>·</span>
+              <span>34 posts this week</span>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Leave</button>
+            </div>
+            <div class="text-text font-medium">os</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Operating systems — processes, scheduling, memory, deadlocks.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>980 members</span>
+              <span>·</span>
+              <span>28 posts this week</span>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Leave</button>
+            </div>
+            <div class="text-text font-medium">csit-2081</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Your batch — announcements, study groups, meetups.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>64 members</span>
+              <span>·</span>
+              <span>12 posts this week</span>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Leave</button>
+            </div>
+            <div class="text-text font-medium">placements</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Internships, jobs, referrals, interview prep.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>2.1k members</span>
+              <span>·</span>
+              <span>56 posts this week</span>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Join</button>
+            </div>
+            <div class="text-text font-medium">dsa</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Data structures & algorithms — practice, problems, patterns.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>1.5k members</span>
+              <span>·</span>
+              <span>41 posts this week</span>
+            </div>
+          </div>
+
+          <div class="surface rounded-xl p-5 surface-hover transition-colors cursor-pointer">
+            <div class="flex items-start justify-between mb-3">
+              <div class="w-10 h-10 rounded-lg bg-[#1a1a1a] border border-line flex items-center justify-center">
+                <span class="text-[14px] text-muted">#</span>
+              </div>
+              <button class="btn-ghost px-3 py-1 rounded-md text-[12px]">Join</button>
+            </div>
+            <div class="text-text font-medium">memes</div>
+            <div class="text-muted text-[12px] mt-1 leading-relaxed">Off-topic. Memes. Rants. Whatever.</div>
+            <div class="flex items-center gap-3 mt-3 text-[11px] text-dim">
+              <span>3.4k members</span>
+              <span>·</span>
+              <span>87 posts this week</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== COMMUNITY DETAIL ========== -->
+      <section data-page="community-dbms">
+        <div class="mb-6">
+          <div class="flex items-center gap-2 text-[12px] text-dim mb-2">
+            <a href="#" class="hover:text-muted">Communities</a>
+            <span>/</span>
+            <span class="text-muted">dbms</span>
+          </div>
+          <div class="flex items-start justify-between">
+            <div>
+              <h1 class="text-[24px] font-semibold tracking-[-0.02em]"># dbms</h1>
+              <p class="text-muted text-[13px] mt-1">Database design, SQL, normalization, query optimization — everything DBMS.</p>
+              <div class="flex items-center gap-3 mt-2 text-[11px] text-dim">
+                <span>1.2k members</span><span>·</span><span>34 posts this week</span>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button class="btn-ghost px-3.5 py-2 rounded-md text-[13px] flex items-center gap-2">
+                <i data-lucide="message-circle" class="w-4 h-4"></i> Chat
+              </button>
+              <button class="btn-ghost px-3.5 py-2 rounded-md text-[13px]">Leave</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-2 mb-4">
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px] border-[#4a4a4a] bg-white/[0.04]">Hot</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">New</button>
+          <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Top</button>
+        </div>
+
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <span class="text-muted">posted by <span class="text-text">quiet-otter-42</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">2h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Question</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">How exactly does 3NF differ from BCNF?</h2>
+            <p class="text-muted text-[13px] leading-relaxed">I keep confusing the two. Every explanation online says "BCNF is stricter" but doesn't give a clear example where a table is in 3NF but not BCNF.</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 47
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 12 comments
+            </button>
+          </div>
+        </article>
+
+        <article class="surface rounded-xl mb-3 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <span class="text-muted">posted by <span class="text-text">cosmic-lion-7</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">8h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Homework</span>
+          </div>
+          <div class="px-5 pb-3">
+            <h2 class="text-[16px] font-medium mb-1.5">Query optimization assignment — stuck on Q3</h2>
+            <p class="text-muted text-[13px] leading-relaxed">The prompt asks to rewrite the nested query as a join but the output order changes.</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 15
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 19 comments
+            </button>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========== POST DETAIL (nested comments) ========== -->
+      <section data-page="post-detail">
+        <div class="mb-6">
+          <a href="#" class="text-[12px] text-dim hover:text-muted flex items-center gap-1">
+            <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Back to feed
+          </a>
+        </div>
+
+        <article class="surface rounded-xl mb-6 overflow-hidden">
+          <div class="px-5 py-3 flex items-center gap-2 text-[12px]">
+            <a href="#" class="pill-default px-2 py-0.5 rounded">#dbms</a>
+            <span class="text-dim">·</span>
+            <span class="text-muted">posted by <span class="text-text">quiet-otter-42</span></span>
+            <span class="text-dim">·</span>
+            <span class="text-dim">2h ago</span>
+            <span class="ml-auto pill-accent px-2 py-0.5 rounded text-[10px] uppercase tracking-wider">Question</span>
+          </div>
+          <div class="px-5 pb-4">
+            <h1 class="text-[20px] font-semibold mb-2 tracking-[-0.01em]">How exactly does 3NF differ from BCNF?</h1>
+            <p class="text-muted text-[14px] leading-relaxed">I keep confusing the two. Every explanation online says "BCNF is stricter" but doesn't give a clear example where a table is in 3NF but not BCNF. Does anyone have a simple one?</p>
+          </div>
+          <div class="px-5 py-2.5 border-t border-line flex items-center gap-1">
+            <button class="like-btn liked flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-4 h-4"></i> 48
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="message-square" class="w-4 h-4"></i> 12 comments
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text ml-auto">
+              <i data-lucide="bookmark" class="w-4 h-4"></i> Save
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </article>
+
+        <div class="mb-6">
+          <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-3">Add a comment</div>
+          <textarea rows="3" placeholder="Share your thoughts…" class="input-ig w-full px-3 py-2.5 rounded-md text-[13px] text-text resize-none"></textarea>
+          <div class="flex justify-end mt-2">
+            <button class="btn-ghost-strong px-4 py-2 rounded-md text-[13px]">Comment</button>
+          </div>
+        </div>
+
+        <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-3">12 comments</div>
+
+        <!-- Comment 1 with nested replies -->
+        <div class="surface rounded-xl p-4 mb-2">
+          <div class="flex items-center gap-2 text-[12px] mb-2">
+            <div class="w-6 h-6 rounded-full bg-[#262626] flex items-center justify-center text-[10px]">BG</div>
+            <span class="text-text">binaryghost</span>
+            <span class="text-dim">· 1h ago</span>
+          </div>
+          <p class="text-[13px] text-text leading-relaxed">Simple example: a table <code class="text-[12px] bg-[#121212] px-1 py-0.5 rounded border border-line">StudentCourse(Student, Course, Instructor)</code> where each instructor teaches exactly one course. It's in 3NF but not BCNF because <code class="text-[12px] bg-[#121212] px-1 py-0.5 rounded border border-line">Instructor → Course</code> is a non-trivial dependency and Instructor isn't a superkey.</p>
+          <div class="flex items-center gap-1 mt-2">
+            <button class="like-btn liked flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-3.5 h-3.5"></i> 18
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i> Reply
+            </button>
+          </div>
+
+          <!-- Nested reply -->
+          <div class="comment-thread mt-3">
+            <div class="mb-3">
+              <div class="flex items-center gap-2 text-[12px] mb-1.5">
+                <div class="w-5 h-5 rounded-full bg-[#262626] flex items-center justify-center text-[9px]">QO</div>
+                <span class="text-text">quiet-otter-42</span>
+                <span class="text-dim">· 45m ago</span>
+              </div>
+              <p class="text-[13px] text-muted leading-relaxed">Oh that actually makes sense. So the issue is that Instructor determines Course but Instructor alone isn't enough to be a key?</p>
+              <div class="flex items-center gap-1 mt-1.5">
+                <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+                  <i data-lucide="heart" class="heart w-3.5 h-3.5"></i> 4
+                </button>
+                <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+                  <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i> Reply
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center gap-2 text-[12px] mb-1.5">
+                <div class="w-5 h-5 rounded-full bg-[#262626] flex items-center justify-center text-[9px]">BG</div>
+                <span class="text-text">binaryghost</span>
+                <span class="text-dim">· 30m ago</span>
+              </div>
+              <p class="text-[13px] text-muted leading-relaxed">Exactly. BCNF says every determinant must be a candidate key. Here Instructor is a determinant but not a candidate key — so 3NF passes, BCNF fails.</p>
+              <div class="flex items-center gap-1 mt-1.5">
+                <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+                  <i data-lucide="heart" class="heart w-3.5 h-3.5"></i> 6
+                </button>
+                <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+                  <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i> Reply
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comment 2 -->
+        <div class="surface rounded-xl p-4 mb-2">
+          <div class="flex items-center gap-2 text-[12px] mb-2">
+            <div class="w-6 h-6 rounded-full bg-[#262626] flex items-center justify-center text-[10px]">SP</div>
+            <span class="text-text">silent-panda-19</span>
+            <span class="text-dim">· 2h ago</span>
+          </div>
+          <p class="text-[13px] text-text leading-relaxed">The way I remember it: 3NF allows determinants that are candidate keys OR non-prime attributes. BCNF only allows candidate keys. If you can find a functional dependency where the left side is not a candidate key, it's not in BCNF.</p>
+          <div class="flex items-center gap-1 mt-2">
+            <button class="like-btn flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px]">
+              <i data-lucide="heart" class="heart w-3.5 h-3.5"></i> 11
+            </button>
+            <button class="flex items-center gap-1.5 px-2 py-1 rounded-md hover:bg-white/[0.04] transition-colors text-[12px] text-muted hover:text-text">
+              <i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i> Reply
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CHAT ========== -->
+      <section data-page="chat">
+        <div class="mb-6">
+          <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-1">Chat</div>
+          <h1 class="text-[24px] font-semibold tracking-[-0.02em]">Messages</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-4" style="height: calc(100vh - 220px); min-height: 500px;">
+          <!-- Left: conversation list -->
+          <div class="surface rounded-xl overflow-hidden flex flex-col">
+            <div class="p-3 border-b border-line">
+              <input type="text" placeholder="Search chats…" class="input-ig w-full px-3 py-1.5 rounded-md text-[12px]" />
+            </div>
+
+            <div class="px-3 pt-3 pb-1 text-[11px] uppercase tracking-[0.08em] text-dim">Channels</div>
+            <div class="flex-1 overflow-y-auto">
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2 text-[13px]">
+                <span class="text-dim">#</span><span class="flex-1 truncate">dbms</span>
+                <span class="text-[10px] text-dim">24</span>
+              </div>
+              <div class="px-3 py-2 bg-white/[0.05] transition-colors cursor-pointer flex items-center gap-2 text-[13px]">
+                <span class="text-dim">#</span><span class="flex-1 truncate">os</span>
+                <span class="text-[10px] text-dim">18</span>
+              </div>
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2 text-[13px]">
+                <span class="text-dim">#</span><span class="flex-1 truncate">csit-2081</span>
+                <span class="text-[10px] text-dim">8</span>
+              </div>
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2 text-[13px]">
+                <span class="text-dim">#</span><span class="flex-1 truncate">placements</span>
+                <span class="text-[10px] text-dim">3</span>
+              </div>
+
+              <div class="px-3 pt-4 pb-1 text-[11px] uppercase tracking-[0.08em] text-dim">Direct messages</div>
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">BG</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] truncate">binaryghost</div>
+                  <div class="text-[11px] text-dim truncate">that makes sense, thanks</div>
+                </div>
+                <span class="w-1.5 h-1.5 rounded-full bg-[#f5f5f5] shrink-0"></span>
+              </div>
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">SP</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] truncate">silent-panda-19</div>
+                  <div class="text-[11px] text-dim truncate">see you saturday</div>
+                </div>
+              </div>
+              <div class="px-3 py-2 hover:bg-white/[0.04] transition-colors cursor-pointer flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">CL</div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] truncate">cosmic-lion-7</div>
+                  <div class="text-[11px] text-dim truncate">sure, I'll take a look</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: active conversation -->
+          <div class="lg:col-span-3 surface rounded-xl overflow-hidden flex flex-col">
+            <div class="px-5 py-3 border-b border-line flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-dim">#</span>
+                <div class="text-text font-medium">os</div>
+                <span class="text-dim text-[12px]">· 18 members online</span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button class="w-8 h-8 rounded-md hover:bg-white/[0.06] flex items-center justify-center text-muted hover:text-text transition-colors">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                </button>
+                <button class="w-8 h-8 rounded-md hover:bg-white/[0.06] flex items-center justify-center text-muted hover:text-text transition-colors">
+                  <i data-lucide="users" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">BG</div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-[12px] text-text">binaryghost</span>
+                    <span class="text-[10px] text-dim">2:14 PM</span>
+                  </div>
+                  <div class="msg-in rounded-lg px-3 py-2 mt-1 text-[13px] max-w-md">has anyone finished the lab report 4 writeup yet</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">SP</div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-[12px] text-text">silent-panda-19</span>
+                    <span class="text-[10px] text-dim">2:15 PM</span>
+                  </div>
+                  <div class="msg-in rounded-lg px-3 py-2 mt-1 text-[13px] max-w-md">halfway through. the scheduling benchmarks part is killing me</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">CL</div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-[12px] text-text">cosmic-lion-7</span>
+                    <span class="text-[10px] text-dim">2:16 PM</span>
+                  </div>
+                  <div class="msg-in rounded-lg px-3 py-2 mt-1 text-[13px] max-w-md">same. the prof said we don't need exact numbers, just approximate + reasoning</div>
+                </div>
+              </div>
+
+              <div class="flex justify-end">
+                <div class="max-w-md">
+                  <div class="msg-out rounded-lg px-3 py-2 text-[13px]">oh good, that saves a ton of time. I was about to run everything 10 times</div>
+                  <div class="text-[10px] text-dim text-right mt-1">You · 2:17 PM</div>
+                </div>
+              </div>
+
+              <div class="flex items-start gap-2.5">
+                <div class="w-7 h-7 rounded-full bg-[#262626] flex items-center justify-center text-[10px] shrink-0">BG</div>
+                <div>
+                  <div class="flex items-baseline gap-2">
+                    <span class="text-[12px] text-text">binaryghost</span>
+                    <span class="text-[10px] text-dim">2:18 PM</span>
+                  </div>
+                  <div class="msg-in rounded-lg px-3 py-2 mt-1 text-[13px] max-w-md">honestly just use the numbers from the slide deck and explain why</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 border-t border-line">
+              <div class="flex items-center gap-2">
+                <input type="text" placeholder="Message #os…" class="input-ig flex-1 px-3 py-2 rounded-md text-[13px]" />
+                <button class="btn-ghost-strong px-3 py-2 rounded-md text-[13px] flex items-center gap-1.5">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i> Send
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== PROFILE ========== -->
+      <section data-page="profile">
+        <div class="mb-8">
+          <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-1">Profile</div>
+          <h1 class="text-[24px] font-semibold tracking-[-0.02em]">Your account</h1>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="surface rounded-xl p-6 flex flex-col items-center text-center">
+            <div class="w-20 h-20 rounded-full bg-[#262626] flex items-center justify-center text-[20px] font-medium mb-4">QO</div>
+            <div class="text-[15px] font-medium">quiet-otter-42</div>
+            <div class="text-[12px] text-muted mt-1">anonymous handle</div>
+            <div class="mt-3 px-3 py-1 rounded-full border border-line bg-white/[0.03] text-[11px] text-muted">
+              Change handle · 1 remaining
+            </div>
+            <div class="grid grid-cols-3 gap-4 w-full mt-6 pt-5 border-t border-line">
+              <div>
+                <div class="text-[18px] font-semibold">248</div>
+                <div class="text-[11px] text-dim mt-0.5">karma</div>
+              </div>
+              <div>
+                <div class="text-[18px] font-semibold">14</div>
+                <div class="text-[11px] text-dim mt-0.5">posts</div>
+              </div>
+              <div>
+                <div class="text-[18px] font-semibold">87</div>
+                <div class="text-[11px] text-dim mt-0.5">comments</div>
+              </div>
+            </div>
+            <div class="flex gap-2 mt-5 w-full">
+              <button class="btn-ghost-strong flex-1 px-3 py-1.5 rounded-md text-[12px]">Edit profile</button>
+              <button class="btn-ghost px-3 py-1.5 rounded-md text-[12px]">Settings</button>
+            </div>
+          </div>
+
+          <div class="lg:col-span-2 space-y-4">
+            <div class="surface rounded-xl p-6">
+              <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-4">About</div>
+              <p class="text-[13px] leading-relaxed text-muted">BIT student, semester 6. Mostly lurking in #dbms and #os. Interested in backend systems and databases.</p>
+            </div>
+
+            <div class="surface rounded-xl p-6">
+              <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-4">Communities</div>
+              <div class="flex flex-wrap gap-2">
+                <a href="#" class="pill-default px-2.5 py-1 rounded text-[12px]">#dbms</a>
+                <a href="#" class="pill-default px-2.5 py-1 rounded text-[12px]">#os</a>
+                <a href="#" class="pill-default px-2.5 py-1 rounded text-[12px]">#csit-2081</a>
+                <a href="#" class="pill-default px-2.5 py-1 rounded text-[12px]">#placements</a>
+              </div>
+            </div>
+
+            <div class="surface rounded-xl overflow-hidden">
+              <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+                <div class="text-[12px] uppercase tracking-[0.08em] text-dim">Recent posts</div>
+                <a href="#" class="text-[12px] text-muted hover:text-text transition-colors">View all</a>
+              </div>
+              <div class="divide-y divide-line">
+                <div class="px-5 py-3.5 surface-hover transition-colors cursor-pointer">
+                  <div class="text-text text-[13px]">How exactly does 3NF differ from BCNF?</div>
+                  <div class="text-muted text-[12px] mt-1">in #dbms · 2 hours ago</div>
+                  <div class="flex items-center gap-3 mt-1.5 text-[12px]">
+                    <span class="text-dim">47 likes</span>
+                    <span class="text-dim">·</span>
+                    <span class="text-dim">12 comments</span>
+                  </div>
+                </div>
+                <div class="px-5 py-3.5 surface-hover transition-colors cursor-pointer">
+                  <div class="text-text text-[13px]">Anyone using Notion for notes? What's your setup?</div>
+                  <div class="text-muted text-[12px] mt-1">in #csit-2081 · 2 days ago</div>
+                  <div class="flex items-center gap-3 mt-1.5 text-[12px]">
+                    <span class="text-dim">8 likes</span>
+                    <span class="text-dim">·</span>
+                    <span class="text-dim">23 comments</span>
+                  </div>
+                </div>
+                <div class="px-5 py-3.5 surface-hover transition-colors cursor-pointer">
+                  <div class="text-text text-[13px]">Internship advice for backend roles?</div>
+                  <div class="text-muted text-[12px] mt-1">in #placements · 5 days ago</div>
+                  <div class="flex items-center gap-3 mt-1.5 text-[12px]">
+                    <span class="text-dim">62 likes</span>
+                    <span class="text-dim">·</span>
+                    <span class="text-dim">34 comments</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== ADMIN / MODERATION ========== -->
+      <section data-page="admin">
+        <div class="flex items-start justify-between mb-8">
+          <div>
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-1">Moderation</div>
+            <h1 class="text-[24px] font-semibold tracking-[-0.02em]">Mod queue</h1>
+            <p class="text-muted text-[13px] mt-1">5 items need review</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          <div class="surface rounded-xl p-5">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-2">Community requests</div>
+            <div class="text-[24px] font-semibold tracking-[-0.02em]">3</div>
+            <div class="text-[12px] text-muted mt-1">pending approval</div>
+          </div>
+          <div class="surface rounded-xl p-5">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-2">Reported posts</div>
+            <div class="text-[24px] font-semibold tracking-[-0.02em]">2</div>
+            <div class="text-[12px] text-muted mt-1">awaiting review</div>
+          </div>
+          <div class="surface rounded-xl p-5">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-2">Flagged users</div>
+            <div class="text-[24px] font-semibold tracking-[-0.02em]">0</div>
+            <div class="text-[12px] text-muted mt-1">this week</div>
+          </div>
+          <div class="surface rounded-xl p-5">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim mb-2">Active users</div>
+            <div class="text-[24px] font-semibold tracking-[-0.02em]">248</div>
+            <div class="text-[12px] text-muted mt-1">students verified</div>
+          </div>
+        </div>
+
+        <div class="surface rounded-xl overflow-hidden mb-4">
+          <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim">Community requests</div>
+            <span class="text-[11px] text-dim">3 pending</span>
+          </div>
+          <div class="divide-y divide-line">
+            <div class="px-5 py-3.5 flex items-center justify-between surface-hover transition-colors">
+              <div>
+                <div class="text-text text-[13px]">#networking</div>
+                <div class="text-dim text-[12px]">Requested by silent-panda-19 · 2 hours ago</div>
+                <div class="text-muted text-[12px] mt-0.5">"For CN discussions, protocol questions, packet analysis"</div>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button class="btn-ghost px-2.5 py-1 rounded-md text-[12px]">Deny</button>
+                <button class="btn-ghost-strong px-2.5 py-1 rounded-md text-[12px]">Approve</button>
+              </div>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between surface-hover transition-colors">
+              <div>
+                <div class="text-text text-[13px]">#internships</div>
+                <div class="text-dim text-[12px]">Requested by cosmic-lion-7 · 5 hours ago</div>
+                <div class="text-muted text-[12px] mt-0.5">"Specifically for internship listings and referrals"</div>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button class="btn-ghost px-2.5 py-1 rounded-md text-[12px]">Deny</button>
+                <button class="btn-ghost-strong px-2.5 py-1 rounded-md text-[12px]">Approve</button>
+              </div>
+            </div>
+            <div class="px-5 py-3.5 flex items-center justify-between surface-hover transition-colors">
+              <div>
+                <div class="text-text text-[13px]">#gaming</div>
+                <div class="text-dim text-[12px]">Requested by binaryghost · Yesterday</div>
+                <div class="text-muted text-[12px] mt-0.5">"Off-topic gaming talk"</div>
+              </div>
+              <div class="flex gap-2 shrink-0">
+                <button class="btn-ghost px-2.5 py-1 rounded-md text-[12px]">Deny</button>
+                <button class="btn-ghost-strong px-2.5 py-1 rounded-md text-[12px]">Approve</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface rounded-xl overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
+            <div class="text-[12px] uppercase tracking-[0.08em] text-dim">Reported content</div>
+            <span class="text-[11px] text-dim">2 pending</span>
+          </div>
+          <div class="divide-y divide-line">
+            <div class="px-5 py-3.5 surface-hover transition-colors">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
+                  <div class="text-text text-[13px]">"Exam answers for tomorrow's test — DM me"</div>
+                  <div class="text-dim text-[12px] mt-1">in #csit-2081 · posted by anonymous-fox-3</div>
+                  <div class="text-muted text-[12px] mt-1">Reported 3 times · reason: academic dishonesty</div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <button class="btn-ghost px-2.5 py-1 rounded-md text-[12px]">Dismiss</button>
+                  <button class="btn-ghost-strong px-2.5 py-1 rounded-md text-[12px]">Remove post</button>
+                </div>
+              </div>
+            </div>
+            <div class="px-5 py-3.5 surface-hover transition-colors">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex-1">
+                  <div class="text-text text-[13px]">"Prof Sharma is useless, don't bother going to class"</div>
+                  <div class="text-dim text-[12px] mt-1">in #dbms · posted by quiet-wolf-88</div>
+                  <div class="text-muted text-[12px] mt-1">Reported 1 time · reason: disrespectful</div>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                  <button class="btn-ghost px-2.5 py-1 rounded-md text-[12px]">Dismiss</button>
+                  <button class="btn-ghost-strong px-2.5 py-1 rounded-md text-[12px]">Remove post</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+  lucide.createIcons();
+
+  // Nav switching
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', e => {
+      e.preventDefault();
+      const target = item.dataset.target;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('[data-page]').forEach(p => p.classList.remove('active'));
+      const page = document.querySelector(`[data-page="${target}"]`);
+      if (page) page.classList.add('active');
+      lucide.createIcons();
+    });
+  });
+
+  // Like toggle
+  document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      btn.classList.toggle('liked');
+      const txt = btn.textContent.trim();
+      const num = parseInt(txt.match(/\d+/)?.[0] || '0', 10);
+      const liked = btn.classList.contains('liked');
+      btn.innerHTML = btn.innerHTML.replace(/\d+/, liked ? num + 1 : Math.max(0, num - 1));
+    });
+  });
+</script>
+
+</body>
+</html>
